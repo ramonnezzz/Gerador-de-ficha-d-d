@@ -1,15 +1,13 @@
 import "dotenv/config";
 import express from "express";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { assertEmailAddress, getEmailStatus, sendSheetEmails } from "./emailService.js";
+import { assertEmailAddress, getEmailStatus, normalizeSenderName, sendSheetEmails } from "./emailService.js";
 import { fillCharacterSheet, getTemplateMetadata } from "./pdfService.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = process.cwd();
 const publicDir = path.join(projectRoot, "public");
 const port = Number.parseInt(process.env.PORT ?? "3000", 10);
+const sendAccessCode = process.env.SEND_ACCESS_CODE?.trim() ?? "";
 
 const app = express();
 
@@ -41,6 +39,25 @@ function buildContentDisposition(fileName) {
   return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(fileName)}`;
 }
 
+function assertSendAccess(delivery) {
+  if (!sendAccessCode) {
+    return;
+  }
+
+  if (delivery.accessCode !== sendAccessCode) {
+    const error = new Error("Código de envio inválido.");
+    error.statusCode = 403;
+    throw error;
+  }
+}
+
+app.get("/api/health", (_request, response) => {
+  response.json({
+    ok: true,
+    email: getEmailStatus().enabled,
+  });
+});
+
 app.get("/api/template", async (_request, response, next) => {
   try {
     response.json(await getTemplateMetadata());
@@ -50,7 +67,10 @@ app.get("/api/template", async (_request, response, next) => {
 });
 
 app.get("/api/email-status", (_request, response) => {
-  response.json(getEmailStatus());
+  response.json({
+    ...getEmailStatus(),
+    requiresAccessCode: Boolean(sendAccessCode),
+  });
 });
 
 app.post("/api/fill", async (request, response, next) => {
@@ -71,15 +91,22 @@ app.post("/api/fill", async (request, response, next) => {
 app.post("/api/send", async (request, response, next) => {
   try {
     const { fields = {}, options = {}, delivery = {} } = request.body ?? {};
+    assertSendAccess(delivery);
     const fileName = buildPdfFileName(delivery.fileName ?? options.fileName);
     const playerEmail = assertEmailAddress(delivery.playerEmail, "Email do jogador");
     const masterEmail = assertEmailAddress(delivery.masterEmail, "Email do mestre");
+    const senderName = normalizeSenderName(delivery.senderName);
+    const senderEmail = delivery.senderEmail
+      ? assertEmailAddress(delivery.senderEmail, "Email do remetente")
+      : "";
     const { pdfBytes, ignoredFields } = await fillCharacterSheet(fields, options);
     const pdfBuffer = Buffer.from(pdfBytes);
 
     await sendSheetEmails({
       playerEmail,
       masterEmail,
+      senderName,
+      senderEmail,
       fileName,
       pdfBuffer,
     });
@@ -113,6 +140,10 @@ app.use((error, _request, response, _next) => {
   });
 });
 
-app.listen(port, () => {
-  console.log(`Servidor disponível em http://localhost:${port}`);
-});
+if (process.env.VERCEL !== "1") {
+  app.listen(port, () => {
+    console.log(`Servidor disponível em http://localhost:${port}`);
+  });
+}
+
+export default app;

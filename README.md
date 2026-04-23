@@ -1,110 +1,36 @@
 # Gerador Web de Ficha D&D 5.5e
 
-Sistema web local para preencher a ficha editável `Ficha-DD-2024-em-PT-BR-Editavel.pdf` e exportar um novo PDF com os dados aplicados.
-Também pode enviar o PDF preenchido para o email do jogador e do mestre via SMTP, sem salvar os dados em banco.
+Sistema web para preencher a ficha editável brasileira de D&D 2024/5.5e e gerar uma nova cópia em PDF com os dados aplicados.
 
-## Como rodar
+O projeto oferece uma interface visual sobre a própria ficha original: os campos HTML são posicionados diretamente sobre as áreas editáveis do PDF, permitindo que o usuário preencha o personagem vendo a folha final como referência.
 
-1. Instale as dependências:
+## Funcionalidades
 
-   ```bash
-   npm install
-   ```
+- Preenchimento visual da ficha em cima das páginas reais do PDF.
+- Suporte aos 431 campos editáveis extraídos do arquivo original.
+- Campos de texto, áreas multilinha e caixas de seleção.
+- Persistência temporária no navegador via `localStorage`.
+- Exportação e importação dos dados em JSON.
+- Geração de PDF preenchido via `pdf-lib`.
+- Opção para achatar o PDF final e melhorar compatibilidade com leitores.
+- Nomeação personalizada do arquivo PDF.
+- Envio do PDF como anexo para o jogador e para o mestre.
+- Campo de remetente/resposta para identificar quem enviou a ficha.
+- Código de envio para evitar uso público indevido do SMTP.
 
-2. Gere os metadados e as imagens da ficha:
+## Privacidade
 
-   ```bash
-   npm run extract-template
-   ```
+O sistema não usa banco de dados.
 
-3. Inicie o servidor:
+Os dados preenchidos ficam salvos apenas no navegador do usuário para preservar o progresso local. No servidor, a ficha é processada em memória para gerar ou enviar o PDF, sem salvar os dados ou o arquivo final em disco.
 
-   ```bash
-   npm run dev
-   ```
+## Estrutura Geral
 
-4. Abra `http://localhost:3000`.
+- `public/`: interface web, estilos, imagens da ficha e template PDF.
+- `src/`: servidor Express, geração do PDF e envio de email.
+- `scripts/`: extração de metadados e imagens do PDF original.
+- `.github/workflows/`: validação automática de sintaxe JavaScript.
 
-## Configurar envio de email
+## Entrega
 
-O envio usa SMTP. Copie o exemplo de variáveis:
-
-```bash
-cp .env.example .env
-```
-
-Edite `.env` com os dados do seu provedor:
-
-```ini
-SMTP_HOST=smtp.example.com
-SMTP_PORT=587
-SMTP_SECURE=false
-SMTP_USER=usuario@example.com
-SMTP_PASS=senha-ou-app-password
-MAIL_FROM="Gerador de Ficha D&D <usuario@example.com>"
-```
-
-Se o SMTP não estiver configurado, o app continua gerando e baixando o PDF, mas desativa o botão de envio por email.
-
-## O que o sistema faz
-
-- Sobrepõe inputs HTML diretamente nas posições reais dos 431 campos do PDF.
-- Persiste os dados digitados em `localStorage`.
-- Exporta os valores atuais em JSON.
-- Importa um JSON salvo anteriormente.
-- Gera um PDF preenchido via `pdf-lib`.
-- Permite nomear o PDF antes de baixar ou enviar.
-- Envia o PDF como anexo para jogador e mestre via SMTP configurado.
-- Opcionalmente achata o PDF final para melhorar compatibilidade entre leitores.
-- Não salva dados nem PDFs em banco ou disco no servidor durante o envio.
-
-## API
-
-### `GET /api/template`
-
-Retorna os metadados extraídos da ficha, incluindo páginas, posições e tipos dos campos.
-
-### `POST /api/fill`
-
-Corpo JSON:
-
-```json
-{
-  "fileName": "Tharion - Guerreiro.pdf",
-  "fields": {
-    "Esquerda Centro Single 12": "Seu personagem",
-    "Caixa de sele#C3#A7#C3#A3o 1": true
-  },
-  "options": {
-    "flatten": false
-  }
-}
-```
-
-Resposta: PDF binário com a ficha preenchida.
-
-### `GET /api/email-status`
-
-Retorna se o SMTP está configurado para envio.
-
-### `POST /api/send`
-
-Corpo JSON:
-
-```json
-{
-  "fields": {
-    "Esquerda Centro Single 12": "Seu personagem"
-  },
-  "options": {
-    "flatten": false
-  },
-  "delivery": {
-    "fileName": "Tharion - Guerreiro.pdf",
-    "playerEmail": "jogador@example.com",
-    "masterEmail": "mestre@example.com"
-  }
-}
-```
-
-Resposta JSON confirmando envio. O PDF é gerado em memória e anexado em dois emails separados.
+O app foi preparado para hospedagem em ambiente Node.js serverless, com suporte específico ao fluxo da Vercel. O frontend estático e a API Express rodam no mesmo projeto, e o PDF final é entregue por download ou por email.

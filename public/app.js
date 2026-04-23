@@ -6,8 +6,12 @@ const elements = {
   flattenPdf: document.querySelector("#flattenPdf"),
   showFieldNames: document.querySelector("#showFieldNames"),
   fileNameInput: document.querySelector("#fileNameInput"),
+  senderNameInput: document.querySelector("#senderNameInput"),
+  senderEmailInput: document.querySelector("#senderEmailInput"),
   playerEmailInput: document.querySelector("#playerEmailInput"),
   masterEmailInput: document.querySelector("#masterEmailInput"),
+  accessCodeGroup: document.querySelector("#accessCodeGroup"),
+  accessCodeInput: document.querySelector("#accessCodeInput"),
   emailStatus: document.querySelector("#emailStatus"),
   downloadPdfButton: document.querySelector("#downloadPdfButton"),
   sendEmailButton: document.querySelector("#sendEmailButton"),
@@ -224,9 +228,17 @@ async function sendPdfByEmail() {
 
   const playerEmail = elements.playerEmailInput.value.trim();
   const masterEmail = elements.masterEmailInput.value.trim();
+  const senderName = elements.senderNameInput.value.trim();
+  const senderEmail = elements.senderEmailInput.value.trim();
+  const accessCode = elements.accessCodeInput.value.trim();
 
-  if (!playerEmail || !masterEmail) {
-    setStatus("Informe o email do jogador e do mestre.", "error");
+  if (!senderEmail || !playerEmail || !masterEmail) {
+    setStatus("Informe o email do remetente, do jogador e do mestre.", "error");
+    return;
+  }
+
+  if (!elements.accessCodeGroup.hidden && !accessCode) {
+    setStatus("Informe o código de envio.", "error");
     return;
   }
 
@@ -243,8 +255,11 @@ async function sendPdfByEmail() {
         ...getPdfRequestPayload(),
         delivery: {
           fileName: elements.fileNameInput.value,
+          senderName,
+          senderEmail,
           playerEmail,
           masterEmail,
+          accessCode,
         },
       }),
     });
@@ -347,9 +362,14 @@ async function loadEmailStatus() {
     const status = await response.json();
     state.emailEnabled = Boolean(status.enabled);
     elements.sendEmailButton.disabled = !state.emailEnabled;
-    elements.emailStatus.textContent = state.emailEnabled
-      ? `Envio configurado por ${status.from}.`
-      : `SMTP pendente: ${status.missing.join(", ")}.`;
+    elements.accessCodeGroup.hidden = !status.requiresAccessCode;
+    if (state.emailEnabled) {
+      elements.emailStatus.textContent = status.allowCustomFrom
+        ? "Envio configurado com remetente customizado."
+        : `Envio configurado por ${status.from}; respostas irão para o email do remetente.`;
+    } else {
+      elements.emailStatus.textContent = `SMTP pendente: ${status.missing.join(", ")}.`;
+    }
   } catch (error) {
     console.error(error);
     state.emailEnabled = false;

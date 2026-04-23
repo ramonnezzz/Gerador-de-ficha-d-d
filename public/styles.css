@@ -108,6 +108,10 @@ h2 {
   margin-top: 12px;
 }
 
+.optional-field[hidden] {
+  display: none;
+}
+
 .text-input {
   width: 100%;
   min-height: 44px;

@@ -1,11 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-const projectRoot = path.resolve(__dirname, "..");
+const projectRoot = process.cwd();
 const templatePdfPath = path.join(projectRoot, "public", "template", "ficha-template.pdf");
 const metadataPath = path.join(projectRoot, "public", "template", "metadata.json");
 

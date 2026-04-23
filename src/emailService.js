@@ -6,6 +6,10 @@ const REQUIRED_SMTP_KEYS = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS"];
 
 let transporter;
 
+function isEnabled(value) {
+  return ["1", "true", "yes", "sim"].includes(String(value ?? "").toLowerCase());
+}
+
 function readConfig() {
   const missing = REQUIRED_SMTP_KEYS.filter((key) => !process.env[key]);
   const port = Number.parseInt(process.env.SMTP_PORT ?? "", 10);
@@ -20,6 +24,7 @@ function readConfig() {
     user: process.env.SMTP_USER,
     pass: process.env.SMTP_PASS,
     from: process.env.MAIL_FROM ?? process.env.SMTP_USER,
+    allowCustomFrom: isEnabled(process.env.MAIL_ALLOW_CUSTOM_FROM),
   };
 }
 
@@ -52,6 +57,7 @@ export function getEmailStatus() {
     enabled: config.enabled,
     missing: [...new Set(config.missing)],
     from: config.enabled ? config.from : null,
+    allowCustomFrom: config.allowCustomFrom,
   };
 }
 
@@ -65,9 +71,37 @@ export function assertEmailAddress(email, label) {
   return email.trim();
 }
 
-export async function sendSheetEmails({ playerEmail, masterEmail, fileName, pdfBuffer }) {
+export function normalizeSenderName(name) {
+  return String(name ?? "")
+    .normalize("NFKC")
+    .replace(/[\r\n<>]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 100);
+}
+
+function buildSenderHeaders({ config, senderName, senderEmail }) {
+  if (!senderEmail) {
+    return {
+      from: config.from,
+    };
+  }
+
+  const name = senderName || senderEmail;
+  const userAddress = config.user;
+
+  return {
+    from: config.allowCustomFrom
+      ? { name, address: senderEmail }
+      : { name, address: userAddress },
+    replyTo: { name, address: senderEmail },
+  };
+}
+
+export async function sendSheetEmails({ playerEmail, masterEmail, senderName, senderEmail, fileName, pdfBuffer }) {
   const mailer = getTransporter();
   const status = getEmailStatus();
+  const config = readConfig();
 
   if (!mailer) {
     const error = new Error(`SMTP não configurado. Variáveis faltando: ${status.missing.join(", ")}.`);
@@ -75,6 +109,11 @@ export async function sendSheetEmails({ playerEmail, masterEmail, fileName, pdfB
     throw error;
   }
 
+  const senderHeaders = buildSenderHeaders({
+    config,
+    senderName,
+    senderEmail,
+  });
   const recipients = [
     { role: "jogador", email: playerEmail },
     { role: "mestre", email: masterEmail },
@@ -83,15 +122,16 @@ export async function sendSheetEmails({ playerEmail, masterEmail, fileName, pdfB
   await Promise.all(
     recipients.map(({ role, email }) =>
       mailer.sendMail({
-        from: status.from,
+        ...senderHeaders,
         to: email,
         subject: `Ficha D&D - ${fileName}`,
         text: [
           "O PDF preenchido da ficha D&D segue em anexo.",
           "",
+          senderEmail ? `Remetente: ${senderName || senderEmail} <${senderEmail}>` : null,
           `Destino: ${role}`,
           `Arquivo: ${fileName}`,
-        ].join("\n"),
+        ].filter(Boolean).join("\n"),
         attachments: [
           {
             filename: fileName,
