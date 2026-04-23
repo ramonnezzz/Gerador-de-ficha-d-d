@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gerador de Ficha D&D 5.5e</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="control-panel">
+        <div class="panel-block hero-block">
+          <p class="eyebrow">D&D 5.5e</p>
+          <h1>Preenchimento Web da Ficha</h1>
+          <p class="hero-copy">
+            Digite direto sobre a ficha, exporte o PDF preenchido e salve o progresso no navegador.
+          </p>
+        </div>
+
+        <div class="panel-block">
+          <label class="field-label" for="zoomRange">Zoom</label>
+          <input id="zoomRange" type="range" min="70" max="160" step="5" value="100" />
+          <p class="support-text"><span id="zoomValue">100%</span></p>
+        </div>
+
+        <div class="panel-block">
+          <label class="checkbox-line" for="flattenPdf">
+            <input id="flattenPdf" type="checkbox" />
+            <span>Achatar PDF na exportação</span>
+          </label>
+          <label class="checkbox-line" for="showFieldNames">
+            <input id="showFieldNames" type="checkbox" />
+            <span>Mostrar IDs técnicos dos campos</span>
+          </label>
+        </div>
+
+        <div class="panel-block delivery-form">
+          <h2>Entrega</h2>
+          <label class="field-label" for="fileNameInput">Nome do PDF</label>
+          <input id="fileNameInput" class="text-input" type="text" value="ficha-dnd-5-5e-preenchida" />
+
+          <label class="field-label" for="playerEmailInput">Email do jogador</label>
+          <input id="playerEmailInput" class="text-input" type="email" autocomplete="email" />
+
+          <label class="field-label" for="masterEmailInput">Email do mestre</label>
+          <input id="masterEmailInput" class="text-input" type="email" autocomplete="email" />
+
+          <p id="emailStatus" class="support-text">Verificando envio por email...</p>
+        </div>
+
+        <div class="panel-block action-grid">
+          <button id="downloadPdfButton" class="primary-button">Baixar PDF</button>
+          <button id="sendEmailButton" class="primary-button" disabled>Enviar por email</button>
+          <button id="downloadJsonButton" class="secondary-button">Exportar JSON</button>
+          <button id="importJsonButton" class="secondary-button">Importar JSON</button>
+          <button id="clearButton" class="secondary-button">Limpar dados</button>
+          <input id="jsonFileInput" type="file" accept="application/json" hidden />
+        </div>
+
+        <div class="panel-block stats-block">
+          <div class="stat-card">
+            <span class="stat-label">Campos</span>
+            <strong id="totalFields">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Texto</span>
+            <strong id="textFields">0</strong>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Checkbox</span>
+            <strong id="checkboxFields">0</strong>
+          </div>
+        </div>
+
+        <div class="panel-block">
+          <h2>Uso</h2>
+          <p class="support-text">
+            O formulário acompanha exatamente os campos editáveis do PDF original. Campos maiores viram áreas
+            de texto e caixas de seleção continuam clicáveis.
+          </p>
+        </div>
+
+        <p id="statusMessage" class="status-message">Carregando modelo da ficha...</p>
+      </aside>
+
+      <main class="sheet-area">
+        <div class="sheet-toolbar">
+          <span class="sheet-toolbar__title">Ficha visual</span>
+          <span class="sheet-toolbar__hint">Clique sobre qualquer campo da folha para editar</span>
+        </div>
+        <div id="sheetCanvas" class="sheet-canvas"></div>
+      </main>
+    </div>
+
+    <template id="pageTemplate">
+      <section class="page-shell">
+        <div class="page-stage">
+          <img class="page-image" alt="" />
+          <div class="field-layer"></div>
+        </div>
+      </section>
+    </template>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
