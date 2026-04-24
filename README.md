@@ -1,13 +1,13 @@
-# Gerador Web de Ficha D&D 5.5e
+# Gerador Web de Ficha D&D 5E
 
-Sistema web para preencher a ficha editável brasileira de D&D 2024/5.5e e gerar uma nova cópia em PDF com os dados aplicados.
+Sistema web para preencher a ficha editável brasileira de D&D 5E e gerar uma nova cópia em PDF com os dados aplicados.
 
 O projeto oferece uma interface visual sobre a própria ficha original: os campos HTML são posicionados diretamente sobre as áreas editáveis do PDF, permitindo que o usuário preencha o personagem vendo a folha final como referência.
 
 ## Funcionalidades
 
 - Preenchimento visual da ficha em cima das páginas reais do PDF.
-- Suporte aos 431 campos editáveis extraídos do arquivo original.
+- Suporte aos 333 campos editáveis compatíveis extraídos do arquivo original.
 - Campos de texto, áreas multilinha e caixas de seleção.
 - Persistência temporária no navegador via `localStorage`.
 - Exportação e importação dos dados em JSON.

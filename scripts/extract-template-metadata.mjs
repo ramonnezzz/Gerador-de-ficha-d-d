@@ -14,6 +14,11 @@ function ensureFileExists(filePath) {
 }
 
 function decodePdfFieldName(name) {
+  if (!/#[0-9a-fA-F]{2}/.test(name)) {
+    return name;
+  }
+
+  const textEncoder = new TextEncoder();
   const bytes = [];
 
   for (let index = 0; index < name.length; index += 1) {
@@ -26,7 +31,7 @@ function decodePdfFieldName(name) {
       continue;
     }
 
-    bytes.push(currentChar.charCodeAt(0));
+    bytes.push(...textEncoder.encode(currentChar));
   }
 
   return new TextDecoder("utf-8").decode(new Uint8Array(bytes));
@@ -63,6 +68,10 @@ function buildFieldMetadata(pdfJson, pageImageMap) {
 
   return pdfJson.acroform.fields
     .map((field) => {
+      if (!field.ischeckbox && !field.istext) {
+        return null;
+      }
+
       const annotationRef = `obj:${field.annotation.object}`;
       const annotation = objects[annotationRef]?.value;
 
@@ -130,7 +139,7 @@ ensureFileExists(templatePdfPath);
 
 fs.mkdirSync(outputDir, { recursive: true });
 
-const qpdfJson = execFileSync("qpdf", ["--json", templatePdfPath], {
+const qpdfJson = execFileSync("qpdf", ["--warning-exit-0", "--json", templatePdfPath], {
   cwd: projectRoot,
   encoding: "utf-8",
   maxBuffer: 50 * 1024 * 1024,

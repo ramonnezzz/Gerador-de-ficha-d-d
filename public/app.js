@@ -1,4 +1,4 @@
-const STORAGE_KEY = "dnd-55e-sheet-values";
+const STORAGE_KEY = "dnd-5e-sheet-values";
 
 const elements = {
   zoomRange: document.querySelector("#zoomRange"),
@@ -54,7 +54,7 @@ function getRequestedFileName() {
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
     .replace(/\s+/g, " ")
     .trim();
-  const baseName = cleanName || "ficha-dnd-5-5e-preenchida";
+  const baseName = cleanName || "ficha-dnd-5e-preenchida";
 
   return baseName.toLowerCase().endsWith(".pdf") ? baseName : `${baseName}.pdf`;
 }
@@ -176,7 +176,7 @@ function exportJson() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "ficha-dnd-5-5e.json";
+  link.download = "ficha-dnd-5e.json";
   link.click();
   URL.revokeObjectURL(url);
 }
