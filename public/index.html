@@ -34,34 +34,14 @@
           </label>
         </div>
 
-        <div class="panel-block delivery-form">
-          <h2>Entrega</h2>
+        <div class="panel-block export-form">
+          <h2>Arquivo</h2>
           <label class="field-label" for="fileNameInput">Nome do PDF</label>
           <input id="fileNameInput" class="text-input" type="text" value="ficha-dnd-5-5e-preenchida" />
-
-          <label class="field-label" for="senderNameInput">Nome do remetente</label>
-          <input id="senderNameInput" class="text-input" type="text" autocomplete="name" />
-
-          <label class="field-label" for="senderEmailInput">Email do remetente/resposta</label>
-          <input id="senderEmailInput" class="text-input" type="email" autocomplete="email" />
-
-          <label class="field-label" for="playerEmailInput">Email do jogador</label>
-          <input id="playerEmailInput" class="text-input" type="email" autocomplete="email" />
-
-          <label class="field-label" for="masterEmailInput">Email do mestre</label>
-          <input id="masterEmailInput" class="text-input" type="email" autocomplete="email" />
-
-          <div id="accessCodeGroup" class="optional-field" hidden>
-            <label class="field-label" for="accessCodeInput">Código de envio</label>
-            <input id="accessCodeInput" class="text-input" type="password" autocomplete="off" />
-          </div>
-
-          <p id="emailStatus" class="support-text">Verificando envio por email...</p>
         </div>
 
         <div class="panel-block action-grid">
           <button id="downloadPdfButton" class="primary-button">Baixar PDF</button>
-          <button id="sendEmailButton" class="primary-button" disabled>Enviar por email</button>
           <button id="downloadJsonButton" class="secondary-button">Exportar JSON</button>
           <button id="importJsonButton" class="secondary-button">Importar JSON</button>
           <button id="clearButton" class="secondary-button">Limpar dados</button>

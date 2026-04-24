@@ -6,15 +6,7 @@ const elements = {
   flattenPdf: document.querySelector("#flattenPdf"),
   showFieldNames: document.querySelector("#showFieldNames"),
   fileNameInput: document.querySelector("#fileNameInput"),
-  senderNameInput: document.querySelector("#senderNameInput"),
-  senderEmailInput: document.querySelector("#senderEmailInput"),
-  playerEmailInput: document.querySelector("#playerEmailInput"),
-  masterEmailInput: document.querySelector("#masterEmailInput"),
-  accessCodeGroup: document.querySelector("#accessCodeGroup"),
-  accessCodeInput: document.querySelector("#accessCodeInput"),
-  emailStatus: document.querySelector("#emailStatus"),
   downloadPdfButton: document.querySelector("#downloadPdfButton"),
-  sendEmailButton: document.querySelector("#sendEmailButton"),
   downloadJsonButton: document.querySelector("#downloadJsonButton"),
   importJsonButton: document.querySelector("#importJsonButton"),
   clearButton: document.querySelector("#clearButton"),
@@ -30,7 +22,6 @@ const elements = {
 const state = {
   metadata: null,
   values: loadSavedValues(),
-  emailEnabled: false,
   autoZoom: 1,
   manualZoomMultiplier: Number(elements.zoomRange.value) / 100,
 };
@@ -220,63 +211,6 @@ async function exportPdf() {
   }
 }
 
-async function sendPdfByEmail() {
-  if (!state.emailEnabled) {
-    setStatus("Configure o SMTP no arquivo .env antes de enviar por email.", "error");
-    return;
-  }
-
-  const playerEmail = elements.playerEmailInput.value.trim();
-  const masterEmail = elements.masterEmailInput.value.trim();
-  const senderName = elements.senderNameInput.value.trim();
-  const senderEmail = elements.senderEmailInput.value.trim();
-  const accessCode = elements.accessCodeInput.value.trim();
-
-  if (!senderEmail || !playerEmail || !masterEmail) {
-    setStatus("Informe o email do remetente, do jogador e do mestre.", "error");
-    return;
-  }
-
-  if (!elements.accessCodeGroup.hidden && !accessCode) {
-    setStatus("Informe o código de envio.", "error");
-    return;
-  }
-
-  elements.sendEmailButton.disabled = true;
-  setStatus("Gerando e enviando o PDF...");
-
-  try {
-    const response = await fetch("/api/send", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        ...getPdfRequestPayload(),
-        delivery: {
-          fileName: elements.fileNameInput.value,
-          senderName,
-          senderEmail,
-          playerEmail,
-          masterEmail,
-          accessCode,
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(await readErrorMessage(response));
-    }
-
-    setStatus("PDF enviado para jogador e mestre.", "success");
-  } catch (error) {
-    console.error(error);
-    setStatus(error.message || "Não foi possível enviar o PDF por email.", "error");
-  } finally {
-    elements.sendEmailButton.disabled = !state.emailEnabled;
-  }
-}
-
 function importJsonFile(file) {
   const reader = new FileReader();
 
@@ -319,7 +253,6 @@ function setupEvents() {
   });
 
   elements.downloadPdfButton.addEventListener("click", exportPdf);
-  elements.sendEmailButton.addEventListener("click", sendPdfByEmail);
   elements.downloadJsonButton.addEventListener("click", exportJson);
   elements.importJsonButton.addEventListener("click", () => elements.jsonFileInput.click());
   elements.clearButton.addEventListener("click", clearAllFields);
@@ -351,33 +284,6 @@ function setupEvents() {
   resizeObserver.observe(elements.sheetCanvas);
 }
 
-async function loadEmailStatus() {
-  try {
-    const response = await fetch("/api/email-status");
-
-    if (!response.ok) {
-      throw new Error(`Falha HTTP ${response.status}`);
-    }
-
-    const status = await response.json();
-    state.emailEnabled = Boolean(status.enabled);
-    elements.sendEmailButton.disabled = !state.emailEnabled;
-    elements.accessCodeGroup.hidden = !status.requiresAccessCode;
-    if (state.emailEnabled) {
-      elements.emailStatus.textContent = status.allowCustomFrom
-        ? "Envio configurado com remetente customizado."
-        : `Envio configurado por ${status.from}; respostas irão para o email do remetente.`;
-    } else {
-      elements.emailStatus.textContent = `SMTP pendente: ${status.missing.join(", ")}.`;
-    }
-  } catch (error) {
-    console.error(error);
-    state.emailEnabled = false;
-    elements.sendEmailButton.disabled = true;
-    elements.emailStatus.textContent = "Não foi possível verificar o SMTP.";
-  }
-}
-
 async function bootstrap() {
   try {
     const response = await fetch("/api/template");
@@ -390,7 +296,6 @@ async function bootstrap() {
     updateStats();
     renderPages();
     setupEvents();
-    await loadEmailStatus();
     setStatus("Modelo pronto para edição.", "success");
   } catch (error) {
     console.error(error);

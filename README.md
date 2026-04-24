@@ -14,23 +14,20 @@ O projeto oferece uma interface visual sobre a própria ficha original: os campo
 - Geração de PDF preenchido via `pdf-lib`.
 - Opção para achatar o PDF final e melhorar compatibilidade com leitores.
 - Nomeação personalizada do arquivo PDF.
-- Envio do PDF como anexo para o jogador e para o mestre.
-- Campo de remetente/resposta para identificar quem enviou a ficha.
-- Código de envio para evitar uso público indevido do SMTP.
+- Download direto do PDF preenchido.
 
 ## Privacidade
 
 O sistema não usa banco de dados.
 
-Os dados preenchidos ficam salvos apenas no navegador do usuário para preservar o progresso local. No servidor, a ficha é processada em memória para gerar ou enviar o PDF, sem salvar os dados ou o arquivo final em disco.
+Os dados preenchidos ficam salvos apenas no navegador do usuário para preservar o progresso local. No servidor, a ficha é processada em memória para gerar o PDF, sem salvar os dados ou o arquivo final em disco.
 
 ## Estrutura Geral
 
 - `public/`: interface web, estilos, imagens da ficha e template PDF.
-- `src/`: servidor Express, geração do PDF e envio de email.
+- `src/`: servidor Express e geração do PDF.
 - `scripts/`: extração de metadados e imagens do PDF original.
-- `.github/workflows/`: validação automática de sintaxe JavaScript.
 
 ## Entrega
 
-O app foi preparado para hospedagem em ambiente Node.js serverless, com suporte específico ao fluxo da Vercel. O frontend estático e a API Express rodam no mesmo projeto, e o PDF final é entregue por download ou por email.
+O app foi preparado para hospedagem em ambiente Node.js serverless, com suporte específico ao fluxo da Vercel. O frontend estático e a API Express rodam no mesmo projeto, e o PDF final é entregue por download.

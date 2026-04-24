@@ -104,12 +104,8 @@ h2 {
   font-weight: 700;
 }
 
-.delivery-form .field-label {
+.export-form .field-label {
   margin-top: 12px;
-}
-
-.optional-field[hidden] {
-  display: none;
 }
 
 .text-input {
